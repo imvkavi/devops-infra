@@ -1,8 +1,6 @@
-
+# Local Terraform provider/plugin cache
 **/.terraform/
 
-*.tfstate/
-
+# Terraform state and backups
 *.tfstate
-
-*.tfstate.backup
+*.tfstate.*
