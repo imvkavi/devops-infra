@@ -1,9 +1,9 @@
 terraform {
   backend "s3" {
-    bucket         = "backend-tf-stfl"
+    bucket         = "kavi-tf-backend"
     key            = "eks/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-state-lock"
+    dynamodb_table = "kavi-tf-lock"
     encrypt        = true
   }
 }
