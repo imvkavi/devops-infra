@@ -2,6 +2,15 @@ name: Infrastructure CI/CD
 
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Terraform operation
+        required: true
+        default: apply
+        type: choice
+        options:
+          - apply
+          - destroy
 
 jobs:
   terraform:
@@ -27,7 +36,13 @@ jobs:
         run: terraform init
 
       - name: Terraform Plan
+        if: ${{ inputs.operation == 'apply' }}
         run: terraform plan -out=tfplan
 
       - name: Terraform Apply
+        if: ${{ inputs.operation == 'apply' }}
         run: terraform apply -auto-approve tfplan
+
+      - name: Terraform Destroy
+        if: ${{ inputs.operation == 'destroy' }}
+        run: terraform destroy -auto-approve
