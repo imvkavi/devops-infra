@@ -5,9 +5,9 @@ provider "aws" {
 module "s3" {
   source = "../modules/s3"
 
-  bucket_name    = "backend-tf-stfl"
+  bucket_name    = "kavi-tf-backend"
   aws_region     = "us-east-1"
-  dynamodb_table = "terraform-state-lock"
+  dynamodb_table = "kavi-tf-lock"
 }
 
 output "bucket_name" {
