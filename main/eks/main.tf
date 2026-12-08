@@ -13,7 +13,7 @@ provider "aws" {
 }
 
 module "vpc" {
-  source = "./modules/vpc"
+  source = "../../modules/vpc"
 
   vpc_name = "my-vpc"
 }
@@ -23,7 +23,7 @@ output "vpc_id" {
 }
 
 module "eks" {
-  source = "./modules/eks"
+  source = "../../modules/eks"
 
   cluster_name       = "kavi-cluster"
   private_subnet_ids = module.vpc.private_subnet_ids
