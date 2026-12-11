@@ -3,8 +3,8 @@
 deploy_karpenter() {
   set -euo pipefail
 
-  if [[ $# -ne 3 ]]; then
-    echo "Usage: deploy_karpenter <cluster-name> <region> <version>" >&2
+  if [[ $# -ne 5 ]]; then
+    echo "Usage: deploy_karpenter <cluster-name> <region> <version> <arn> <namespace>" >&2
     return 2
   fi
 
@@ -13,6 +13,8 @@ deploy_karpenter() {
   local KARPENTER_VERSION="$3"
   local KARPENTER_CONTROLLER_ROLE_ARN="$4"
   local KARPENTER_NAMESPACE="$5"
+
+  #create an EKS kubeconfig
 
   #Deploy karpenter using helm
   helm upgrade --install karpenter \
