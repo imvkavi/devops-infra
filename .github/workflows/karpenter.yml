@@ -76,11 +76,27 @@ jobs:
 
       - name: Set up eksctl
         run: |
-          ARCH=$(uname -m)
-          PLATFORM=$(uname -s)_$ARCH
+          set -euo pipefail
 
-          curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_${PLATFORM}.tar.gz"
-          tar -xzf eksctl_${PLATFORM}.tar.gz
+          case "$(uname -m)" in
+            x86_64)
+              ARCH="amd64"
+              ;;
+            aarch64)
+              ARCH="arm64"
+              ;;
+            *)
+              echo "Unsupported architecture: $(uname -m)"
+              exit 1
+              ;;
+          esac
+
+          curl -fsSL \
+            "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_Linux_${ARCH}.tar.gz" \
+            -o eksctl.tar.gz
+
+          tar -tzf eksctl.tar.gz >/dev/null
+          tar -xzf eksctl.tar.gz eksctl
           sudo install eksctl /usr/local/bin/eksctl
           eksctl version
 
@@ -96,4 +112,4 @@ jobs:
             --group system:nodes \
             --username system:node:{{EC2PrivateDNSName}} \
             --no-duplicate-arns
-          echo "Updating ConfigMap for Karpenter..."       
+          echo "Updating ConfigMap for Karpenter..."
