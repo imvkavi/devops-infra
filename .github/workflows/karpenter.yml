@@ -1,0 +1,94 @@
+name: karpenter setup for eks
+
+on:
+  workflow_dispatch:
+    inputs:
+      cluster_name:
+        description: EKS Cluster Name
+        required: true
+        default: my-eks-cluster
+      aws_region:
+        description: AWS Region
+        required: true
+        default: us-east-1
+  
+jobs:
+  create_iam_roles:
+    runs-on: ubuntu-latest
+
+    outputs:
+      nodeRoleArn: ${{ steps.create_iam_roles.outputs.nodeRoleArn }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Create IAM roles for Karpenter
+        id: create_iam_roles
+        run: |
+          cd karpenter
+          chmod +x iam.sh
+          ./iam.sh ${{ inputs.cluster_name }} ${{ inputs.aws_region }}
+          echo "Creating IAM roles for Karpenter..."
+
+  tag_subnet_sg:
+    runs-on: ubuntu-latest
+    needs: create_iam_roles
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.aws_region }}
+
+
+      - name: Tag subnets and security groups for Karpenter
+        run: |
+          cd karpenter
+          chmod +x set_karpenter.sh
+          ./set_karpenter.sh ${{ inputs.cluster_name }}
+          echo "Tagging subnets and security groups for Karpenter..."
+
+
+  update_configmap:
+    runs-on: ubuntu-latest
+    needs: tag_subnet_sg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Set up eksctl
+        uses: weaveworks/eksctl-action@v5
+        with:
+          version: 'latest'
+
+      - name: Update ConfigMap for Karpenter
+        env:
+          CLUSTER_NAME: ${{ inputs.cluster_name }}
+          NODE_ROLE_ARN: ${{ needs.create_iam_roles.outputs.nodeRoleArn }}
+        run: |
+          eksctl create iamidentitymapping \
+            --cluster "${CLUSTER_NAME}" \
+            --arn "${NODE_ROLE_ARN}" \
+            --group system:bootstrappers \
+            --group system:nodes \
+            --username system:node:{{EC2PrivateDNSName}} \
+            --no-duplicate-arns
+          echo "Updating ConfigMap for Karpenter..."       
