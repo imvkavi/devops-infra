@@ -27,3 +27,5 @@ deploy_karpenter() {
       --set settings.interruptionQueue=${CLUSTER_NAME} \
       --wait
 }
+
+deploy_karpenter "$@"

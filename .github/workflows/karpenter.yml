@@ -197,7 +197,5 @@ jobs:
           CLUSTER_NAME: ${{ inputs.cluster_name }}
           ALIAS_VERSION: latest
         run: |
-          sed -i "s/\${CLUSTER_NAME}/${CLUSTER_NAME}/g" karpenter/nodeClass.yml
-          sed -i "s/\${ALIAS_VERSION}/${ALIAS_VERSION}/g" karpenter/nodeClass.yml
           kubectl apply -f karpenter/nodeClass.yml
           kubectl apply -f karpenter/nodePool.yml
