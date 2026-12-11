@@ -3,8 +3,8 @@
 setup_karpenter_iam() {
   set -euo pipefail
 
-  if [[ $# -ne 2 ]]; then
-    echo "Usage: setup_karpenter_iam <cluster-name> <region>" >&2
+  if [[ $# -ne 3 ]]; then
+    echo "Usage: setup_karpenter_iam <cluster-name> <region> <namespace>" >&2
     return 2
   fi
 
