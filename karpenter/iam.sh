@@ -15,6 +15,7 @@ setup_karpenter_iam() {
   local AWS_ACCOUNT_ID="887762371865" # Replace with your AWS account ID
   local OIDC_ENDPOINT
   local OIDC_HOST
+  local NODE_ROLE_ARN
   local work_dir
 
   #AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
@@ -43,9 +44,18 @@ EOF
       --assume-role-policy-document "file://${work_dir}/node-trust-policy.json"
   fi
   
-  NODE_ROLE_ARN=$(aws iam get-role --role-name "KarpenterNodeRole-${CLUSTER_NAME}" --query 'Role.Arn' --output text)
-  
-  echo "nodeRoleArn=$NODE_ROLE_ARN" >> "$GITHUB_OUTPUT"
+  NODE_ROLE_ARN="$(
+    aws iam get-role \
+      --region "${AWS_REGION}" \
+      --role-name "KarpenterNodeRole-${CLUSTER_NAME}" \
+      --query 'Role.Arn' \
+      --output text
+  )"
+
+  if [[ -z "${NODE_ROLE_ARN}" || "${NODE_ROLE_ARN}" == "None" ]]; then
+    echo "Failed to retrieve ARN for KarpenterNodeRole-${CLUSTER_NAME}" >&2
+    return 1
+  fi
   
   local policy_arn
   for policy_arn in \
@@ -200,6 +210,10 @@ EOF
     --role-name "KarpenterControllerRole-${CLUSTER_NAME}" \
     --policy-name "KarpenterControllerPolicy-${CLUSTER_NAME}" \
     --policy-document "file://${work_dir}/controller-policy.json"
+
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    echo "nodeRoleArn=${NODE_ROLE_ARN}" >> "${GITHUB_OUTPUT}"
+  fi
 
   echo "Karpenter IAM setup complete for ${CLUSTER_NAME} in ${AWS_REGION}"
 }

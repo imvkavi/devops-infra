@@ -31,10 +31,13 @@ jobs:
 
       - name: Create IAM roles for Karpenter
         id: create_iam_roles
+        env:
+          CLUSTER_NAME: ${{ inputs.cluster_name }}
+          AWS_REGION: ${{ inputs.aws_region }}
         run: |
           cd karpenter
           chmod +x iam.sh
-          ./iam.sh ${{ inputs.cluster_name }} ${{ inputs.aws_region }}
+          ./iam.sh "${CLUSTER_NAME}" "${AWS_REGION}"
           echo "Creating IAM roles for Karpenter..."
 
   tag_subnet_sg:
@@ -53,16 +56,19 @@ jobs:
 
 
       - name: Tag subnets and security groups for Karpenter
+        env:
+          CLUSTER_NAME: ${{ inputs.cluster_name }}
+          AWS_REGION: ${{ inputs.aws_region }}
         run: |
           cd karpenter
           chmod +x set_karpenter.sh
-          ./set_karpenter.sh ${{ inputs.cluster_name }}
+          ./set_karpenter.sh "${CLUSTER_NAME}"
           echo "Tagging subnets and security groups for Karpenter..."
 
 
   update_configmap:
     runs-on: ubuntu-latest
-    needs: tag_subnet_sg
+    needs: [create_iam_roles, tag_subnet_sg]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -103,13 +109,15 @@ jobs:
       - name: Update ConfigMap for Karpenter
         env:
           CLUSTER_NAME: ${{ inputs.cluster_name }}
+          AWS_REGION: ${{ inputs.aws_region }}
           NODE_ROLE_ARN: ${{ needs.create_iam_roles.outputs.nodeRoleArn }}
         run: |
           eksctl create iamidentitymapping \
             --cluster "${CLUSTER_NAME}" \
+            --region "${AWS_REGION}" \
             --arn "${NODE_ROLE_ARN}" \
             --group system:bootstrappers \
             --group system:nodes \
-            --username system:node:{{EC2PrivateDNSName}} \
+            --username 'system:node:{{EC2PrivateDNSName}}' \
             --no-duplicate-arns
           echo "Updating ConfigMap for Karpenter..."
