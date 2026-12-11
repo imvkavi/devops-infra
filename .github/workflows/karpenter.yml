@@ -75,9 +75,14 @@ jobs:
           aws-region: ${{ inputs.aws_region }}
 
       - name: Set up eksctl
-        uses: weaveworks/eksctl-action@v5
-        with:
-          version: 'latest'
+        run: |
+          ARCH=$(uname -m)
+          PLATFORM=$(uname -s)_$ARCH
+
+          curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_${PLATFORM}.tar.gz"
+          tar -xzf eksctl_${PLATFORM}.tar.gz
+          sudo install eksctl /usr/local/bin/eksctl
+          eksctl version
 
       - name: Update ConfigMap for Karpenter
         env:
