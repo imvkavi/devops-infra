@@ -58,7 +58,6 @@ EOF
   fi
 
   echo "Karpenter Node Role ARN: ${NODE_ROLE_ARN}"
-  echo "nodeRoleArn=${NODE_ROLE_ARN}" >> "${GITHUB_OUTPUT}"
   
   local policy_arn
   for policy_arn in \

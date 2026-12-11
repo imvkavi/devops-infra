@@ -16,8 +16,6 @@ jobs:
   create_iam_roles:
     runs-on: ubuntu-latest
 
-    outputs:
-      nodeRoleArn: ${{ steps.create_iam_roles.outputs.nodeRoleArn }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -110,8 +108,13 @@ jobs:
         env:
           CLUSTER_NAME: ${{ inputs.cluster_name }}
           AWS_REGION: ${{ inputs.aws_region }}
-          NODE_ROLE_ARN: ${{ needs.create_iam_roles.outputs.nodeRoleArn }}
         run: |
+          NODE_ROLE_ARN=$(aws iam get-role --role-name "KarpenterNodeRole-${CLUSTER_NAME}" --query 'Role.Arn' --output text)
+          if [[ -z "${NODE_ROLE_ARN}" ]]; then
+            echo "Failed to retrieve ARN for KarpenterNodeRole-${CLUSTER_NAME}" >&2
+            exit 1
+          fi
+          
           eksctl create iamidentitymapping \
             --cluster "${CLUSTER_NAME}" \
             --region "${AWS_REGION}" \
