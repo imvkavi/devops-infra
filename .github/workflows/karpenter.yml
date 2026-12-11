@@ -11,6 +11,14 @@ on:
         description: AWS Region
         required: true
         default: us-east-1
+      karpenter_namespace:
+        description: Karpenter Namespace
+        required: true
+        default: karpenter
+      karpenter_version:
+        description: Karpenter version
+        required: true
+        default: 1.15.4
   
 jobs:
   create_iam_roles:
@@ -32,10 +40,11 @@ jobs:
         env:
           CLUSTER_NAME: ${{ inputs.cluster_name }}
           AWS_REGION: ${{ inputs.aws_region }}
+          KARPENTER_NAMESPACE: ${{ inputs.karpenter_namespace }}
         run: |
           cd karpenter
           chmod +x iam.sh
-          ./iam.sh "${CLUSTER_NAME}" "${AWS_REGION}"
+          ./iam.sh "${CLUSTER_NAME}" "${AWS_REGION}" "${KARPENTER_NAMESPACE}"
           echo "Creating IAM roles for Karpenter..."
 
   tag_subnet_sg:
@@ -114,7 +123,7 @@ jobs:
             echo "Failed to retrieve ARN for KarpenterNodeRole-${CLUSTER_NAME}" >&2
             exit 1
           fi
-          
+
           eksctl create iamidentitymapping \
             --cluster "${CLUSTER_NAME}" \
             --region "${AWS_REGION}" \
@@ -124,3 +133,49 @@ jobs:
             --username 'system:node:{{EC2PrivateDNSName}}' \
             --no-duplicate-arns
           echo "Updating ConfigMap for Karpenter..."
+
+  deploy_karpenter:
+    runs-on: ubuntu-latest
+    needs: update_configmap
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: set up helm
+        run: |
+          curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+      - name: install CRD's
+        env:
+          KARPENTER_VERSION: ${{ inputs.karpenter_version }}
+          KARPENTER_NAMESPACE: ${{ inputs.karpenter_namespace }}
+        run: |
+          helm upgrade --install karpenter-crd \
+          oci://public.ecr.aws/karpenter/karpenter-crd \
+          --version "${KARPENTER_VERSION}" \
+          --namespace "${KARPENTER_NAMESPACE}"
+
+      - name: Deploy Karpenter to EKS cluster
+        env:
+          CLUSTER_NAME: ${{ inputs.cluster_name }}
+          AWS_REGION: ${{ inputs.aws_region }}
+          KARPENTER_VERSION: ${{ inputs.karpenter_version }}
+          KARPENTER_NAMESPACE: ${{ inputs.karpenter_namespace }}
+        run: |
+          KARPENTER_CONTROLLER_ROLE_ARN=$(aws iam get-role --role-name "KarpenterControllerRole-${CLUSTER_NAME}" --query 'Role.Arn' --output text)
+           if [[ -z "${KARPENTER_CONTROLLER_ROLE_ARN}" ]]; then
+            echo "Failed to retrieve ARN for KarpenterControllerRole-${CLUSTER_NAME}" >&2
+            exit 1
+          fi
+          
+          cd karpenter
+          chmod +x deploy_karpenter.sh
+          ./deploy_karpenter.sh "${CLUSTER_NAME}" "${AWS_REGION}" "${KARPENTER_VERSION}" "${KARPENTER_CONTROLLER_ROLE_ARN}" "${KARPENTER_NAMESPACE}"
+          echo "Deploying Karpenter to EKS cluster..."

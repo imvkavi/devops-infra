@@ -10,7 +10,7 @@ setup_karpenter_iam() {
 
   local CLUSTER_NAME="$1"
   local AWS_REGION="$2"
-  local KARPENTER_NAMESPACE="karpenter"
+  local KARPENTER_NAMESPACE="$3"
   local AWS_PARTITION="aws"
   local AWS_ACCOUNT_ID="887762371865" # Replace with your AWS account ID
   local OIDC_ENDPOINT
