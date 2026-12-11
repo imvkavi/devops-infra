@@ -56,6 +56,9 @@ EOF
     echo "Failed to retrieve ARN for KarpenterNodeRole-${CLUSTER_NAME}" >&2
     return 1
   fi
+
+  echo "Karpenter Node Role ARN: ${NODE_ROLE_ARN}"
+  echo "nodeRoleArn=${NODE_ROLE_ARN}" >> "${GITHUB_OUTPUT}"
   
   local policy_arn
   for policy_arn in \
@@ -211,9 +214,6 @@ EOF
     --policy-name "KarpenterControllerPolicy-${CLUSTER_NAME}" \
     --policy-document "file://${work_dir}/controller-policy.json"
 
-  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
-    echo "nodeRoleArn=${NODE_ROLE_ARN}" >> "${GITHUB_OUTPUT}"
-  fi
 
   echo "Karpenter IAM setup complete for ${CLUSTER_NAME} in ${AWS_REGION}"
 }
