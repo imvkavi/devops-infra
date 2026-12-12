@@ -12,9 +12,10 @@ This guide describes what is required to install, validate, and manage Karpenter
 
 3. have sqs created to match karpenter 'interruptionQueue' (remove from helm values if not needed)
    aws sqs create-queue   --queue-name kavi-cluster   --region us-east-1
-   
+
 4. make sure iam controller role has sqs permissions
 5. create service linked role for spot instance aws iam create-service-linked-role --aws-service-name spot.amazonaws.com *mostly onetime op
+6. update karpenter/nodeClass.yml with the desired cluster name (to be automated)
 ## Repository-specific assumptions
 
 Before running the deployment, the following values must describe the same EKS cluster:
