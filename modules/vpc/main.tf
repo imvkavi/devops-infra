@@ -45,8 +45,9 @@ resource "aws_subnet" "private" {
   cidr_block        = var.private_subnet_cidrs[count.index]
   availability_zone = local.azs[count.index]
   tags = merge(var.tags, {
-    Name = "${var.vpc_name}-private-${count.index + 1}"
-    Tier = "private"
+    Name                     = "${var.vpc_name}-private-${count.index + 1}"
+    Tier                     = "private"
+    "karpenter.sh/discovery" = var.cluster_name
   })
 }
 

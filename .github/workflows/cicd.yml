@@ -3,6 +3,14 @@ name: Infrastructure CI/CD
 on:
   workflow_dispatch:
     inputs:
+      cluster_name:
+        description: Name of the cluster
+        required: true
+        default: abcd
+      vpc_name:
+        description: Name of the vpc
+        required: true
+        default: abcd
       operation:
         description: Terraform operation
         required: true
@@ -15,6 +23,9 @@ on:
 jobs:
   terraform:
     name: Terraform Plan and Apply
+    env:
+      TF_VAR_cluster_name: ${{ inputs.cluster_name }}
+      TF_VAR_vpc_name: ${{ inputs.vpc_name }}
     runs-on: ubuntu-latest
     defaults:
       run:

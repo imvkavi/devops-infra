@@ -33,3 +33,8 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "cluster_name" {
+  description = "name of the cluster to tag for karpenter discovery"
+  type        = string
+} 
