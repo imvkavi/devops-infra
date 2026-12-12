@@ -24,7 +24,6 @@ deploy_karpenter() {
       --create-namespace \
       --set settings.clusterName="${CLUSTER_NAME}" \
       --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"="${KARPENTER_CONTROLLER_ROLE_ARN}" \
-      --set settings.interruptionQueue=${CLUSTER_NAME} \
       --wait
 }
 
