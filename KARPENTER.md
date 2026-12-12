@@ -2,6 +2,13 @@
 
 This guide describes what is required to install, validate, and manage Karpenter in this repository.
 
+## Things to lookout for!
+
+1. tag subnets from tf
+2. eks oidc provider attached to iam oidc providers
+3. have sqs created to match karpenter 'interruptionQueue' (remove from helm values if not needed)
+4. make sure iam controller role has sqs permissions
+5. create service linked role for spot instance aws iam create-service-linked-role --aws-service-name spot.amazonaws.com *mostly onetime op
 ## Repository-specific assumptions
 
 Before running the deployment, the following values must describe the same EKS cluster:
