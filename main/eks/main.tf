@@ -1,10 +1,12 @@
 terraform {
+  required_version = ">= 1.10.0, < 2.0.0"
+
   backend "s3" {
     bucket         = "kavi-tf-backend"
     key            = "eks/terraform.tfstate"
     region         = "us-east-1"
     use_lockfile   = true
-    dynamodb_table = "kavi-tf-lock"
+    #dynamodb_table = "kavi-tf-lock"
     encrypt        = true
   }
 }
