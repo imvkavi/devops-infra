@@ -3,6 +3,7 @@ terraform {
     bucket         = "kavi-tf-backend"
     key            = "eks/terraform.tfstate"
     region         = "us-east-1"
+    use_lockfile   = true
     dynamodb_table = "kavi-tf-lock"
     encrypt        = true
   }
