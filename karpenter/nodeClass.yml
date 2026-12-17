@@ -3,12 +3,12 @@ kind: EC2NodeClass
 metadata:
   name: default
 spec:
-  role: "KarpenterNodeRole-kavi-cluster" # replace with your cluster node role
+  role: "KarpenterNodeRole-podwatch" # replace with your cluster node role
   amiSelectorTerms:
     - alias: "al2023@latest"
   subnetSelectorTerms:
     - tags:
-        karpenter.sh/discovery: "kavi-cluster" # replace with your cluster name
+        karpenter.sh/discovery: "podwatch" # replace with your cluster name
   securityGroupSelectorTerms:
     - tags:
-        karpenter.sh/discovery: "kavi-cluster" # replace with your cluster name
+        karpenter.sh/discovery: "podwatch" # replace with your cluster name
