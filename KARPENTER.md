@@ -19,6 +19,7 @@ This guide describes what is required to install, validate, and manage Karpenter
 
 ***** tear down deployments before terraform destroy *****
    kubectl delete deployment <deployment-name>
+   remove capabalities on cluster
 
    
 ## Repository-specific assumptions
