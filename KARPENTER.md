@@ -17,6 +17,10 @@ This guide describes what is required to install, validate, and manage Karpenter
 5. create service linked role for spot instance aws iam create-service-linked-role --aws-service-name spot.amazonaws.com *mostly onetime op
 6. ## update karpenter/nodeClass.yml with the desired cluster name (to be automated)
 
+# addons
+  Pod identity agent
+  Metrics server for HPA
+
 ***** tear down deployments before terraform destroy *****
    kubectl delete deployment <deployment-name>
    remove capabalities on cluster
